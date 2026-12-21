@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Um jardim para ti</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#0c2a2c;color:#fff1ea;font:16px/1.4 Nunito,system-ui,sans-serif}
+main{position:relative;height:100%;overflow:hidden;background:linear-gradient(#0b2429,#1d4a4a 70%)}
+#garden{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#moon{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:2;color:#5a1226;pointer-events:none;font-family:Caveat,"Segoe Print",cursive}
+h1{margin:0 0 .25em;font-size:1.6em;line-height:1;font-weight:700}
+#msg{margin:0;font-size:1em;line-height:1.12;font-weight:500;text-wrap:balance}
+#msg.in{animation:fade .7s}
+nav{position:absolute;z-index:3;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;padding:12px 12px 16px;background:#071c1f}
+button{font:700 15px/1 Nunito,system-ui,sans-serif;min-height:48px;padding:0 10px;border:0;border-radius:24px;cursor:pointer;background:#1b4344;color:#fff1ea;display:flex;align-items:center;gap:7px;touch-action:manipulation}
+button svg{width:30px;height:30px;overflow:visible}
+button[aria-pressed=true]{background:#ffe5d8;color:#5a1226}
+#rain{background:#c81e3a;color:#fff}
+#reset{background:none;text-decoration:underline;text-underline-offset:3px}
+button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
+.sway{animation:sway 6s ease-in-out infinite alternate}
+.new .stem{stroke-dasharray:1;animation:grow .9s ease-out both}
+.new .head{animation:bloom 1s .65s cubic-bezier(.2,1.4,.4,1) both}
+.new .leaf{animation:bloom .6s .5s ease-out both}
+.fly{animation:fly 3.5s ease-in-out infinite alternate}
+.petal{position:absolute;top:-30px;pointer-events:none;border-radius:80% 10% 70% 20%;animation:fall linear both}
+@keyframes sway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
+@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes bloom{from{transform:scale(0) rotate(-50deg)}to{transform:none}}
+@keyframes fly{from{opacity:.1;transform:translate(0,0)}to{opacity:.95;transform:translate(14px,-18px)}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){*,.new *{animation:none!important}.new .stem{stroke-dasharray:none}.petal{display:none}}
+</style>
+</head>
+<body>
+<main>
+  <svg id="garden" aria-label="Jardim ao luar com spider lilies, camélias e rosas. Toca para plantar uma flor."></svg>
+  <div id="moon">
+    <h1>Um jardim para ti</h1>
+    <p id="msg" aria-live="polite">Toca em qualquer sítio do jardim. Cada flor traz uma coisa que te quero dizer.</p>
+  </div>
+  <nav aria-label="Escolher flor">
+    <button id="b-lily" data-k="lily">Spider lily</button>
+    <button id="b-camellia" data-k="camellia">Camélia</button>
+    <button id="b-rose" data-k="rose">Rosa</button>
+    <button id="rain">Chuva de pétalas</button>
+    <button id="reset">Recomeçar</button>
+  </nav>
+</main>
+<script>
+{
+// ---- Mensagens: muda, apaga ou acrescenta as que quiseres ----
+const MSG = {
+  lily: [
+    'As spider lilies florescem sem uma única folha. Não precisam de mais nada para brilhar. Tu também não.',
+    'Esta abriu só porque passaste por aqui.',
+    'Se eu pudesse, punha uma destas em cada sítio por onde passas hoje.',
+    'Única, bonita e impossível de ignorar. A flor também.',
+    'Respira fundo. Estás a ir muito melhor do que pensas.'
+  ],
+  camellia: [
+    'As camélias abrem em pleno inverno. Há coisas bonitas que não esperam pelo tempo certo.',
+    'Uma camélia por cada vez que hoje me lembrei de ti. Vou precisar de mais jardim.',
+    'Vale um abraço apertado. Podes trocar quando quiseres.',
+    'O teu sorriso é a minha parte favorita de qualquer dia.',
+    'Sê gentil contigo hoje. És a minha pessoa favorita.'
+  ],
+  rose: [
+    'As rosas são um clássico. Gostar de ti também já é.',
+    'Esta não murcha, não precisa de água e é toda tua.',
+    'Vale um beijinho. Não tem prazo de validade.',
+    'Se o dia estiver difícil, lembra-te: tens alguém a torcer por ti.',
+    'Obrigado por tornares os dias normais em dias bons.'
+  ]
+};
+const START = [['lily',.1,.5],['lily',.9,.47],['lily',.27,.6],['lily',.75,.61],['camellia',.5,.67],['rose',.13,.72],['camellia',.89,.75],['rose',.66,.79],['camellia',.32,.81]];
+
+const $ = i => document.getElementById(i), svg = $('garden'), moon = $('moon'), msg = $('msg'), main = document.querySelector('main');
+const ring = (n, off, f) => Array.from({length:n}, (_, i) => f(off + i*360/n, i)).join('');
+
+const HEAD = {
+  lily() {
+    const at = (a, body) => `<g transform="rotate(${a}) scale(1 ${Math.cos(a*Math.PI/180) >= 0 ? 1 : -1})">${body}</g>`;
+    let s = '';
+    for (let a = -205; a <= 25; a += 14) s += at(a, '<path d="M0 0Q38 10 66-20" fill="none" stroke="#ff7a7a" stroke-width="1.3"/><circle cx="66" cy="-20" r="2.3" fill="#ffd9a0"/>');
+    for (let a = -212, i = 0; a <= 32; a += 15, i++) s += at(a, `<path d="M0 0C14 5 34 5 41-9C43-17 36-21 31-16C36-15 35-9 29-6C20-2 10-4 0 0Z" fill="${['#d3152f','#f0324a','#b80f2a'][i%3]}"/>`);
+    return s + '<circle r="5" fill="#8f0a20"/>';
+  },
+  camellia() {
+    const p = 'M0 0C-24-10-23-43-5-45Q0-41 5-45C23-43 24-10 0 0Z';
+    const r = (n, off, k, c, e) => ring(n, off, a => `<path d="${p}" transform="rotate(${a}) scale(${k})" fill="${c}" stroke="${e}" stroke-width="1.4"/>`);
+    return r(7,0,1,'#e8668a','#c94870') + r(6,25,.78,'#f58aa6','#d9607f') + r(5,10,.56,'#ffb0c2','#e67c97')
+      + '<circle r="11" fill="#e39a2d"/>' + ring(11,0,a => `<circle cx="8.5" r="2.5" transform="rotate(${a})" fill="#ffe08a"/>`) + '<circle r="4" fill="#ffd05e"/>';
+  },
+  rose() {
+    const p = (d, c) => `<path d="${d}" fill="${c}"/>`;
+    const lip = (d, w = 2.4, c = '#ff9aac') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+    const both = f => f + `<g transform="scale(-1 1)">${f}</g>`;
+    return both(p('M0 32C-14 32-30 38-38 52C-22 52-8 48 0 40Z', '#3f8a5b')) + p('M-9 34H9L4 50H-4Z', '#2f7450')
+      // petalas de fora, abertas
+      + both(p('M-20-6C-40-22-56-12-53 4C-50 24-28 40 0 39Z', '#b3143a') + lip('M-30-12C-42-19-55-11-53 4C-52 12-47 19-41 25'))
+      // copo e miolo em espiral
+      + p('M-32-12C-38-38-16-50-2-45C14-52 38-38 32-10C28 14-28 14-32-12Z', '#c91c43') + lip('M-32-14C-36-38-16-49-2-45C14-51 36-38 32-12')
+      + p('M-23-18C-25-38 22-42 24-18C22 4-21 4-23-18Z', '#9c0f30') + lip('M-23-17C-24-37 21-41 24-19', 2)
+      + p('M-15-19C-15-34 15-35 16-18C14-4-13-4-15-19Z', '#c91c43') + lip('M14-12C20-30-10-37-15-20C-16-10-4-5 4-9', 1.9)
+      + p('M-7-19C-6-28 9-27 9-18C7-10-6-10-7-19Z', '#7d0a25') + lip('M7-15C10-25-5-28-6-19C-6-14 1-13 2-18', 1.7)
+      // petalas da frente, a abracar o miolo
+      + p('M-33-16C-47 8-28 39 2 40C16 24 12 4-4-3C-16-7-26-8-33-16Z', '#d3254b') + lip('M-33-16C-26-8-16-7-4-3C4 0 9 6 11 13')
+      + p('M33-16C48 8 28 40-2 40C-18 28-16 10 2 1C16-5 27-7 33-16Z', '#e63a5e') + lip('M33-16C27-7 16-5 2 1C-8 6-14 14-13 23', 2.8, '#ffb3c0');
+  }
+};
+const PETALS = {lily:['#e5263c','#ff5a68'], camellia:['#f58aa6','#ffb0c2'], rose:['#d3254b','#ff9aac']};
+
+let W, H, bar, R, cy, kind = 'lily', flowers = START.map(([k,x,y]) => ({k,x,y})), said = {lily:0,camellia:0,rose:0};
+try { const s = JSON.parse(localStorage.getItem('jardim')); if (Array.isArray(s) && s.length) flowers = s.filter(f => HEAD[f.k] && f.x >= 0 && f.y >= 0); } catch {}
+const save = () => { try { localStorage.setItem('jardim', JSON.stringify(flowers.map(({k,x,y}) => ({k,x,y})))); } catch {} };
+
+// As flores nunca tapam o texto da lua
+const place = f => {
+  const G = H - bar, s = Math.min(1.25, Math.max(.62, Math.min(W, 900)/620)) * (.65 + f.y*.6), x = f.x*W, pad = R + 58*s, dx = x - W/2;
+  let y = Math.min(f.y*H, G - 34*s);
+  if (Math.abs(dx) < pad) y = Math.max(y, cy + Math.sqrt(pad*pad - dx*dx));
+  return {x, y: Math.min(y, G - 26*s), s, G};
+};
+const plant = (f, i, fresh) => {
+  const {x, y, s, G} = place(f), b = G + 30, lean = (i%2 ? 1 : -1)*14*s, m = (y+b)/2;
+  const leaf = f.k === 'lily' ? '' : [1,-1].map(d => `<g transform="translate(${x+lean*.5} ${m+d*12*s}) scale(${d*s} ${s})"><path class="leaf" d="M0 0C10-20 34-22 44-10C34 6 12 8 0 0Z" fill="${d>0?'#3f8a5b':'#2f7450'}"/></g>`).join('');
+  return `<g class="${fresh?'new':''}"><g class="sway" style="transform-origin:${x}px ${b}px;animation-delay:${-(i*1.7%6)}s"><path class="stem" pathLength="1" d="M${x} ${b}Q${x+lean} ${m} ${x} ${y}" fill="none" stroke="${f.k==='lily'?'#5c9a55':'#2f7450'}" stroke-width="${4*s}"/>${leaf}<g transform="translate(${x} ${y}) scale(${s})"><g class="head">${HEAD[f.k]()}</g></g></g></g>`;
+};
+const draw = fresh => {
+  W = main.clientWidth; H = main.clientHeight; bar = document.querySelector('nav').offsetHeight;
+  const G = H - bar, D = Math.min(W*.84, Math.max(G*.56, 250), 440);
+  R = D/2; cy = 18 + R;
+  Object.assign(moon.style, {width:D+'px', height:D+'px', top:'18px', padding:`0 ${D*.1}px`, fontSize:Math.min(29, Math.max(19, D*.073))+'px'});
+  const hill = (y, a, c) => `<path d="M0 ${G*y}C${W*.25} ${G*(y-a)} ${W*.4} ${G*(y+a)} ${W*.62} ${G*y}S${W*.9} ${G*(y-a)} ${W} ${G*(y-.02)}V${H}H0Z" fill="${c}"/>`;
+  const dot = (n, c, y0, y1, r, cl) => Array.from({length:n}, (_, i) => `<circle class="${cl}" style="animation-delay:${-i*.9}s" cx="${(i*.618+.07)%1*W}" cy="${(y0+(i*.377%1)*(y1-y0))*G}" r="${r+i%3*.5}" fill="${c}"/>`).join('');
+  svg.innerHTML = dot(38,'#cfe6df',.01,.6,.7,'') + `<circle cx="${W/2}" cy="${cy}" r="${R*1.13}" fill="#ffe5d8" opacity=".12"/><circle cx="${W/2}" cy="${cy}" r="${R}" fill="#ffe5d8"/><path d="M${W/2+R*.5} ${cy-R*.866}A${R} ${R} 0 0 1 ${W/2} ${cy+R}A${R*1.25} ${R*1.25} 0 0 0 ${W/2+R*.5} ${cy-R*.866}Z" fill="#ffd3c4" opacity=".6"/>`
+    + hill(.7,.09,'#2b625c') + hill(.8,.07,'#1c4e49') + hill(.91,.05,'#123b39')
+    + flowers.map((f, i) => ({f, i})).sort((a, b) => a.f.y - b.f.y).map(({f, i}) => plant(f, i, f === fresh)).join('')
+    + dot(12,'#ffe9a3',.55,.97,1.8,'fly');
+};
+const say = t => { msg.textContent = t; msg.classList.remove('in'); void msg.offsetWidth; msg.classList.add('in'); };
+const petals = (n, cols) => {
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('i'), z = 9 + Math.random()*11;
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random()*100}%;width:${z}px;height:${z*1.3}px;background:${cols[i%cols.length]};--dx:${Math.random()*160-80}px;--r:${Math.random()*900-450}deg;animation-duration:${4+Math.random()*4}s;animation-delay:${Math.random()*2}s`;
+    p.onanimationend = () => p.remove();
+    main.append(p);
+  }
+};
+const choose = k => { kind = k; document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); };
+const add = (x, y) => {
+  const f = {k:kind, x, y};
+  flowers.push(f);
+  if (flowers.length > 40) flowers.shift();
+  draw(f); save();
+  say(MSG[kind][said[kind]++ % MSG[kind].length]);
+  petals(5, PETALS[kind]);
+};
+
+document.querySelectorAll('[data-k]').forEach(b => {
+  b.insertAdjacentHTML('afterbegin', `<svg viewBox="-50 -50 100 100" aria-hidden="true">${HEAD[b.dataset.k]()}</svg>`);
+  b.onclick = () => { choose(b.dataset.k); add(.07 + Math.random()*.86, .5 + Math.random()*.33); };
+});
+svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(); add((e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height); });
+$('rain').onclick = () => { if (document.querySelectorAll('.petal').length < 120) petals(50, Object.values(PETALS).flat()); say('Hoje chovem pétalas, só para ti. Gosto muito de ti.'); };
+$('reset').onclick = () => { flowers = START.map(([k,x,y]) => ({k,x,y})); draw(); save(); say('Jardim novo. Toca onde quiseres para plantar a primeira flor.'); };
+choose('lily');
+const ro = new ResizeObserver(() => draw());
+ro.observe(main);
+}
+</script>
+</body>
+</html>
