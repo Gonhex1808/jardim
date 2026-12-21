@@ -29,6 +29,17 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
 .new .leaf{animation:bloom .6s .5s ease-out both}
 .fly{animation:fly 3.5s ease-in-out infinite alternate}
 .petal{position:absolute;top:-30px;pointer-events:none;border-radius:80% 10% 70% 20%;animation:fall linear both}
+#welcome{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:linear-gradient(#0b2429,#2b625c 80%);transition:opacity .8s}
+#welcome.out{opacity:0;pointer-events:none}
+#welcome[hidden]{display:none}
+#guard{flex:1;min-height:0;width:100%;overflow:visible}
+.talk{position:relative;background:#071c1f;padding:18px 20px 22px}
+.talk>*{max-width:560px;margin-inline:auto}
+.talk h2{margin-block:0 6px;font:700 28px/1 Caveat,"Segoe Print",cursive;color:#ffc9a8}
+#line{margin-block:0 14px;min-height:4.2em;font-size:18px;line-height:1.4}
+#next{background:#c81e3a;color:#fff;padding:0 22px}
+.glow{animation:glow 2.8s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.45}to{opacity:.85}}
 @keyframes sway{from{transform:rotate(-1.3deg)}to{transform:rotate(1.3deg)}}
 @keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes bloom{from{transform:scale(0) rotate(-50deg)}to{transform:none}}
@@ -52,6 +63,41 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
     <button id="rain">Chuva de pétalas</button>
     <button id="reset">Recomeçar</button>
   </nav>
+  <section id="welcome" aria-label="Boas-vindas">
+    <svg id="guard" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Vésper, o guardião do jardim, com uma lanterna na mão, em frente à lua">
+      <circle cx="200" cy="200" r="184" fill="#ffe5d8" opacity=".12"/><circle cx="200" cy="200" r="164" fill="#ffe5d8"/>
+      <!-- cabelo atras, pescoco -->
+      <path d="M200 96C150 92 142 140 150 188C152 208 160 220 170 226H230C240 220 248 208 250 188C258 140 250 96 200 96Z" fill="#8a3b1f"/><circle cx="159" cy="196" r="10" fill="#b0744e"/><circle cx="241" cy="196" r="10" fill="#9c5f3d"/>
+      <path d="M171 222H229V292L200 330L171 292Z" fill="#9c5f3d"/>
+      <!-- casaco -->
+      <path d="M36 500C38 384 82 326 170 300L200 352L230 300C318 326 362 384 364 500Z" fill="#1f5f63"/>
+      <path d="M230 300C318 326 362 384 364 500H290C282 420 262 350 230 304Z" fill="#174a4e"/>
+      <path d="M176 290L200 326L224 290L232 312L200 372L168 312Z" fill="#fff1ea"/>
+      <path d="M174 278C158 290 148 304 150 324L200 392L186 336ZM226 278C242 290 252 304 250 324L200 392L214 336Z" fill="#2f8380"/>
+      <!-- rosto -->
+      <path d="M160 168C158 212 164 232 184 250Q200 260 216 250C236 232 242 212 240 168C237 126 163 126 160 168Z" fill="#c1825a"/>
+      <path d="M240 168C242 212 236 232 216 250Q208 255 200 256C218 234 227 200 223 146C234 150 239 158 240 168Z" fill="#a96c47"/><path d="M160 192C162 222 168 236 184 250Q200 260 216 250C232 236 238 222 240 192C234 208 226 216 216 217Q200 211 184 217C174 216 166 208 160 192ZM186 227Q200 222 214 227Q202 240 186 227Z" fill="#7a3318" fill-rule="evenodd"/>
+      <g fill="none" stroke="#4a2114" stroke-linecap="round" stroke-width="3"><path d="M172 191Q182 199 192 191M209 191Q219 199 229 191"/><path d="M201 196L197 213Q200 216 205 214" stroke="#8a5233" stroke-width="2.4"/><path d="M169 177Q180 169 192 175M208 175Q220 169 231 177" stroke-width="5.5"/><path d="M189 228Q201 234 212 227" stroke-width="2.6"/></g>
+      <!-- franja -->
+      <path d="M152 186C138 134 158 98 186 100C200 82 246 90 250 122C262 140 256 168 248 186C246 166 240 154 230 146C214 150 196 146 184 138C172 150 156 160 152 186Z" fill="#b5562c"/>
+      <path d="M184 138C176 124 182 114 194 108M206 142C200 126 208 114 222 110M230 146C228 132 234 124 242 122" fill="none" stroke="#d97a45" stroke-width="3" stroke-linecap="round"/>
+      <!-- lanterna e mangas -->
+      <radialGradient id="gl"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient><circle class="glow" cx="200" cy="452" r="120" fill="url(#gl)"/>
+      <path d="M186 420Q200 400 214 420" fill="none" stroke="#e0b45c" stroke-width="4"/>
+      <path d="M180 426L200 414L220 426V434H180Z" fill="#e0b45c"/><rect x="183" y="434" width="34" height="46" rx="5" fill="#fff0b8"/><path d="M200 474C188 462 198 454 200 442C204 454 212 462 200 474Z" fill="#f59a3c"/><path d="M200 434V442M183 434V480M217 434V480" stroke="#e0b45c" stroke-width="3"/><rect x="178" y="479" width="44" height="8" rx="3" fill="#e0b45c"/>
+      <path d="M84 404C92 470 140 452 190 420L178 390C146 408 122 414 112 384Z" fill="#2a7371"/>
+      <path d="M178 389L191 420L182 425L170 395Z" fill="#fff1ea"/>
+      <path d="M181 392C192 384 210 388 212 400C214 412 202 420 190 416Z" fill="#c1825a"/>
+      <!-- borboleta noturna -->
+      <g transform="translate(112 322) rotate(-14)" fill="#fff1ea"><path d="M0 0C-8-24-34-24-30-6C-28 4-12 6 0 0C-12 6-18 18-8 18C-2 18 0 8 0 0Z"/><path d="M0 0C8-24 34-24 30-6C28 4 12 6 0 0C12 6 18 18 8 18C2 18 0 8 0 0Z"/><circle cx="-19" cy="-9" r="4" fill="#e8668a"/><circle cx="19" cy="-9" r="4" fill="#e8668a"/><path d="M0-6V14" stroke="#8a3b1f" stroke-width="4" stroke-linecap="round"/></g>
+      <g id="gflowers"></g>
+    </svg>
+    <div class="talk">
+      <h2>Vésper, guardião do jardim</h2>
+      <p id="line" aria-live="polite">Chegaste. A lua já andava a perguntar por ti.</p>
+      <div><button id="next">Continuar</button></div>
+    </div>
+  </section>
 </main>
 <script>
 {
@@ -79,6 +125,12 @@ const MSG = {
     'Obrigado por tornares os dias normais em dias bons.'
   ]
 };
+// ---- Falas do guardiao no ecra de boas-vindas ----
+const INTRO = [
+  'Chegaste. A lua já andava a perguntar por ti.',
+  'Alguém que gosta muito de ti pediu-me para abrir este jardim. Hoje, é só teu.',
+  'Deixou-te um recado: «O Sylus que me desculpe, mas hoje quem te dá flores sou eu.»'
+];
 const START = [['lily',.1,.5],['lily',.9,.47],['lily',.27,.6],['lily',.75,.61],['camellia',.5,.67],['rose',.13,.72],['camellia',.89,.75],['rose',.66,.79],['camellia',.32,.81]];
 
 const $ = i => document.getElementById(i), svg = $('garden'), moon = $('moon'), msg = $('msg'), main = document.querySelector('main');
@@ -172,6 +224,22 @@ document.querySelectorAll('[data-k]').forEach(b => {
 svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(); add((e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height); });
 $('rain').onclick = () => { if (document.querySelectorAll('.petal').length < 120) petals(50, Object.values(PETALS).flat()); say('Hoje chovem pétalas, só para ti. Gosto muito de ti.'); };
 $('reset').onclick = () => { flowers = START.map(([k,x,y]) => ({k,x,y})); draw(); save(); say('Jardim novo. Toca onde quiseres para plantar a primeira flor.'); };
+// Boas-vindas
+$('gflowers').innerHTML = [['lily',38,392,.95],['lily',362,384,.95],['camellia',74,462,.85],['rose',330,458,.9],['rose',18,478,.8],['camellia',386,474,.8]].map(([k,x,y,z]) => `<path d="M${x} ${y}V500" stroke="#5c9a55" stroke-width="4"/><g transform="translate(${x} ${y}) scale(${z})">${HEAD[k]()}</g>`).join('');
+let step = 0;
+const garden = [svg, moon, document.querySelector('nav')];
+garden.forEach(e => e.inert = true);
+$('next').onclick = () => {
+  if (++step < INTRO.length) {
+    $('line').textContent = INTRO[step];
+    if (step === INTRO.length - 1) $('next').textContent = 'Entrar no jardim';
+  } else if (step === INTRO.length) {
+    garden.forEach(e => e.inert = false);
+    $('welcome').classList.add('out');
+    petals(24, Object.values(PETALS).flat());
+    setTimeout(() => { $('welcome').hidden = true; $('b-lily').focus({preventScroll:true}); }, 800);
+  }
+};
 choose('lily');
 const ro = new ResizeObserver(() => draw());
 ro.observe(main);
