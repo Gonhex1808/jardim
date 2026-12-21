@@ -128,7 +128,19 @@ const MSG = {
     'Sei que o Sylus tem mais estilo. Mas eu faço-te jardins.',
     'Se eu pudesse, punha uma destas em cada sítio por onde passas hoje.',
     'Única, bonita e impossível de ignorar. A flor também.',
-    'Respira fundo. Estás a ir muito melhor do que pensas.'
+    'Respira fundo. Estás a ir muito melhor do que pensas.',
+    'Primeiro vem a flor, só depois as folhas. Também tu fazes as coisas à tua maneira.',
+    'Chamam-lhe lírio-aranha. É a única aranha que te ofereço sem levar um grito.',
+    'Se hoje só conseguires fazer metade, metade já conta.',
+    'Há pessoas que iluminam uma sala. Tu iluminas-me a semana toda.',
+    'Vale uma noite de mimos no sofá. Tu escolhes o filme, eu não reclamo.',
+    'Olha para esta flor com atenção. Agora vai ao espelho: a vista ainda é melhor.',
+    'Vim só dizer que gosto de ti. Pronto, era isto.',
+    'Gosto de ti com sono, com fome e até com mau feitio.',
+    'Podes descansar um bocadinho. O mundo aguenta-se cinco minutos sem ti.',
+    'O vermelho fica-lhe bem. A ti fica-te bem tudo.',
+    'Se te perderes nos pensamentos, manda mensagem. Vou lá buscar-te.',
+    'Rara, vistosa e um bocadinho dramática. Estou a falar da flor, claro.'
   ],
   camellia: [
     'As camélias abrem em pleno inverno. Há coisas bonitas que não esperam pelo tempo certo.',
@@ -136,7 +148,19 @@ const MSG = {
     'Vale um abraço apertado. Podes trocar quando quiseres.',
     'O Sylus que fique com o ecrã. Eu fico com os abraços.',
     'O teu sorriso é a minha parte favorita de qualquer dia.',
-    'Sê gentil contigo hoje. És a minha pessoa favorita.'
+    'Sê gentil contigo hoje. És a minha pessoa favorita.',
+    'O chá vem de uma prima da camélia. Vale um chá quentinho, feito por mim.',
+    'Já bebeste água hoje? A camélia bebeu. Agora é a tua vez.',
+    'Contigo, até ir ao supermercado parece um passeio.',
+    'Gosto da tua gargalhada, sobretudo quando a culpa é minha.',
+    'Se o dia te correr mal, há colo reservado em teu nome.',
+    'Tantas pétalas e nenhuma chega para dizer o quanto gosto de ti.',
+    'Vale um pequeno-almoço na cama. As migalhas são por minha conta.',
+    'Não tens de ser forte o dia inteiro. Comigo podes só ser tu.',
+    'Orgulho-me de ti, mesmo nos dias em que achas que não fizeste nada.',
+    'Esta é cor-de-rosa como tu ficas quando te faço um elogio.',
+    'Guarda esta para quando tiveres saudades. Eu já estou com elas.',
+    'Fazes-me querer chegar mais cedo a casa e sair mais tarde da cama.'
   ],
   rose: [
     'As rosas são um clássico. Gostar de ti também já é.',
@@ -144,7 +168,19 @@ const MSG = {
     'Vale um beijinho. Não tem prazo de validade.',
     'O Sylus perguntou quem te plantou isto. Disse-lhe que fui eu.',
     'Se o dia estiver difícil, lembra-te: tens alguém a torcer por ti.',
-    'Obrigado por tornares os dias normais em dias bons.'
+    'Obrigado por tornares os dias normais em dias bons.',
+    'Tem espinhos, mas ninguém deixa de gostar dela. Contigo de manhã é igual.',
+    'Malmequer, bem-me-quer… Com rosas não resulta, mas eu digo-te já: bem-te-quero.',
+    'Se me dessem a escolher outra vez, escolhia-te outra vez.',
+    'Vale um jantar à tua escolha. Sim, também conta se for pizza.',
+    'O melhor do meu dia costuma ter o teu nome.',
+    'Roubei esta rosa à lua. Ela disse que ficava melhor contigo.',
+    'Entre mil rosas, continuava a olhar para ti.',
+    'Vale uma massagem nos ombros. Sem pressa e sem telemóvel.',
+    'És a minha notificação preferida.',
+    'Hoje não precisas de resolver tudo. Basta o que conseguires.',
+    'Contigo, o silêncio também é boa conversa.',
+    'Gosto de ti. Muito. E amanhã volto a dizer-te.'
   ]
 };
 // ---- Falas do guardiao no ecra de boas-vindas ----
@@ -190,6 +226,12 @@ const HEAD = {
   }
 };
 const PETALS = {lily:['#e5263c','#ff5a68'], camellia:['#f58aa6','#ffb0c2'], rose:['#d3254b','#ff9aac']};
+
+// Baralha as frases, para cada visita ter uma ordem diferente
+for (const l of Object.values(MSG)) for (let i = l.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random()*(i + 1));
+  [l[i], l[j]] = [l[j], l[i]];
+}
 
 let W, H, bar, R, cy, kind = 'lily', flowers = START.map(([k,x,y]) => ({k,x,y})), said = {lily:0,camellia:0,rose:0};
 try { const s = JSON.parse(localStorage.getItem('jardim')); if (Array.isArray(s) && s.length) flowers = s.filter(f => HEAD[f.k] && f.x >= 0 && f.y >= 0); } catch {}
