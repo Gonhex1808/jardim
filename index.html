@@ -75,6 +75,7 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
     <button id="b-camellia" data-k="camellia">Camélia</button>
     <button id="b-rose" data-k="rose">Rosa</button>
     <button id="rain">Chuva de pétalas</button>
+    <button id="home" aria-label="Voltar ao ecrã inicial">Início</button>
     <button id="reset">Recomeçar</button>
   </nav>
   <section id="welcome" aria-label="Boas-vindas">
@@ -291,7 +292,7 @@ $('reset').onclick = () => { flowers = START.map(([k,x,y]) => ({k,x,y})); draw()
 // Boas-vindas
 $('gflowers').innerHTML = [['lily',38,392,.95],['lily',362,384,.95],['camellia',74,462,.85],['rose',330,458,.9],['rose',18,478,.8],['camellia',386,474,.8]].map(([k,x,y,z]) => `<path d="M${x} ${y}V500" stroke="#5c9a55" stroke-width="4"/><g transform="translate(${x} ${y}) scale(${z})">${HEAD[k]()}</g>`).join('');
 $('giftrose').innerHTML = HEAD.rose();
-let step = 0;
+let step = 0, leaving;
 const garden = [svg, moon, document.querySelector('nav')];
 garden.forEach(e => e.inert = true);
 $('next').onclick = () => {
@@ -303,8 +304,21 @@ $('next').onclick = () => {
     garden.forEach(e => e.inert = false);
     $('welcome').classList.add('out');
     petals(24, Object.values(PETALS).flat());
-    setTimeout(() => { $('welcome').hidden = true; $('b-lily').focus({preventScroll:true}); }, 800);
+    leaving = setTimeout(() => { $('welcome').hidden = true; $('b-lily').focus({preventScroll:true}); }, 800);
   }
+};
+// Volta ao Vesper sem mexer nas flores plantadas
+$('home').onclick = () => {
+  clearTimeout(leaving);
+  step = 0;
+  $('line').textContent = INTRO[0];
+  $('next').textContent = 'Continuar';
+  $('welcome').classList.remove('awake', 'give');
+  $('welcome').hidden = false;
+  void $('welcome').offsetWidth;
+  $('welcome').classList.remove('out');
+  garden.forEach(e => e.inert = true);
+  $('next').focus({preventScroll:true});
 };
 choose('lily');
 const ro = new ResizeObserver(() => draw());
