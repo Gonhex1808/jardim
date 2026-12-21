@@ -29,9 +29,6 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
 .new .leaf{animation:bloom .6s .5s ease-out both}
 .fly{animation:fly 3.5s ease-in-out infinite alternate}
 .petal{position:absolute;top:-30px;pointer-events:none;border-radius:80% 10% 70% 20%;animation:fall linear both}
-#music{position:absolute;right:10px;bottom:0;z-index:4;width:212px;padding:6px;border-radius:14px;background:#071c1f;box-shadow:0 0 0 2px #ffc9a8}
-#music[hidden]{display:none}
-#music iframe,#player{display:block;width:200px;height:200px;border:0;border-radius:9px}
 #welcome{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:linear-gradient(#0b2429,#2b625c 80%);transition:opacity .8s}
 #welcome.out{opacity:0;pointer-events:none}
 #welcome[hidden]{display:none}
@@ -78,10 +75,8 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
     <button id="b-camellia" data-k="camellia">Camélia</button>
     <button id="b-rose" data-k="rose">Rosa</button>
     <button id="rain">Chuva de pétalas</button>
-    <button id="song" aria-pressed="false">Música</button>
     <button id="reset">Recomeçar</button>
   </nav>
-  <div id="music" hidden><div id="player"></div></div>
   <section id="welcome" aria-label="Boas-vindas">
     <svg id="guard" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Vésper, o guardião do jardim, com uma lanterna na mão, em frente à lua">
       <circle cx="200" cy="200" r="184" fill="#ffe5d8" opacity=".12"/><circle cx="200" cy="200" r="164" fill="#ffe5d8"/>
@@ -152,9 +147,6 @@ const MSG = {
     'Obrigado por tornares os dias normais em dias bons.'
   ]
 };
-// ---- Musica: id do video no YouTube e volume de 0 a 100 ----
-// "Ai Kotoba" (DECO*27), video do canal oficial Hatsune Miku
-const SONG = 'gucD0aURXv0', VOLUME = 15;
 // ---- Falas do guardiao no ecra de boas-vindas ----
 const INTRO = [
   'Chegaste. A lua já andava a perguntar por ti.',
@@ -219,7 +211,6 @@ const draw = fresh => {
   W = main.clientWidth; H = main.clientHeight; bar = document.querySelector('nav').offsetHeight;
   const G = H - bar, D = Math.min(W*.84, Math.max(G*.56, 250), 440);
   R = D/2; cy = 18 + R;
-  $('music').style.bottom = bar + 10 + 'px';
   Object.assign(moon.style, {width:D+'px', height:D+'px', top:'18px', padding:`0 ${D*.1}px`, fontSize:Math.min(29, Math.max(19, D*.073))+'px'});
   const hill = (y, a, c) => `<path d="M0 ${G*y}C${W*.25} ${G*(y-a)} ${W*.4} ${G*(y+a)} ${W*.62} ${G*y}S${W*.9} ${G*(y-a)} ${W} ${G*(y-.02)}V${H}H0Z" fill="${c}"/>`;
   const dot = (n, c, y0, y1, r, cl) => Array.from({length:n}, (_, i) => `<circle class="${cl}" style="animation-delay:${-i*.9}s" cx="${(i*.618+.07)%1*W}" cy="${(y0+(i*.377%1)*(y1-y0))*G}" r="${r+i%3*.5}" fill="${c}"/>`).join('');
@@ -255,29 +246,6 @@ document.querySelectorAll('[data-k]').forEach(b => {
 svg.addEventListener('click', e => { const r = svg.getBoundingClientRect(); add((e.clientX-r.left)/r.width, (e.clientY-r.top)/r.height); });
 $('rain').onclick = () => { if (document.querySelectorAll('.petal').length < 120) petals(50, Object.values(PETALS).flat()); say('Hoje chovem pétalas, só para ti. Gosto muito de ti.'); };
 $('reset').onclick = () => { flowers = START.map(([k,x,y]) => ({k,x,y})); draw(); save(); say('Jardim novo. Toca onde quiseres para plantar a primeira flor.'); };
-// Musica: leitor oficial do YouTube, visivel enquanto toca
-let yt = null, ready = false, wanted = false;
-const sync = () => {
-  $('music').hidden = !wanted;
-  $('song').setAttribute('aria-pressed', wanted);
-  if (!ready) return;
-  if (wanted) { yt.setVolume(VOLUME); yt.playVideo(); } else yt.pauseVideo();
-};
-const loadSong = () => {
-  if (window.YT || document.getElementById('ytapi')) return;
-  window.onYouTubeIframeAPIReady = () => {
-    yt = new YT.Player('player', {
-      host: 'https://www.youtube-nocookie.com', width: 200, height: 200, videoId: SONG,
-      playerVars: {playsinline: 1, loop: 1, playlist: SONG, rel: 0},
-      events: {onReady() { ready = true; sync(); }, onError() { wanted = false; sync(); }}
-    });
-  };
-  const t = document.createElement('script');
-  t.id = 'ytapi'; t.src = 'https://www.youtube.com/iframe_api';
-  document.head.append(t);
-};
-$('song').onclick = () => { wanted = !wanted; loadSong(); sync(); };
-
 // Boas-vindas
 $('gflowers').innerHTML = [['lily',38,392,.95],['lily',362,384,.95],['camellia',74,462,.85],['rose',330,458,.9],['rose',18,478,.8],['camellia',386,474,.8]].map(([k,x,y,z]) => `<path d="M${x} ${y}V500" stroke="#5c9a55" stroke-width="4"/><g transform="translate(${x} ${y}) scale(${z})">${HEAD[k]()}</g>`).join('');
 $('giftrose').innerHTML = HEAD.rose();
@@ -285,14 +253,12 @@ let step = 0;
 const garden = [svg, moon, document.querySelector('nav')];
 garden.forEach(e => e.inert = true);
 $('next').onclick = () => {
-  loadSong();
   if (++step < INTRO.length) {
     $('line').textContent = INTRO[step];
     $('welcome').classList.add('awake');
     if (step === INTRO.length - 1) $('welcome').classList.add('give'), $('next').textContent = 'Entrar no jardim';
   } else if (step === INTRO.length) {
     garden.forEach(e => e.inert = false);
-    wanted = true; sync();
     $('welcome').classList.add('out');
     petals(24, Object.values(PETALS).flat());
     setTimeout(() => { $('welcome').hidden = true; $('b-lily').focus({preventScroll:true}); }, 800);
