@@ -46,6 +46,8 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
 .wing{animation:flap 1.1s ease-in-out infinite alternate}
 .wing.b{animation-name:flapb}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .7s ease-in-out infinite alternate}
+#balloon{transform-box:fill-box;transform-origin:15% 100%;animation:pop .6s .4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(0)}to{transform:none}}
 #gift{transform:translate(70px,240px) rotate(12deg);transition:transform 1.3s cubic-bezier(.2,1.1,.4,1)}
 #welcome.give #gift{transform:none}
 @keyframes breath{to{transform:translateY(4px)}}
@@ -111,6 +113,8 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
       <!-- a rosa que ele estende no fim -->
       <g id="gift"><path d="M284 452V326" stroke="#5c9a55" stroke-width="5" stroke-linecap="round"/><path d="M284 372C296 354 314 354 320 362C312 376 296 380 284 372Z" fill="#3f8a5b"/><path d="M382 510C384 432 344 400 300 402L298 436C330 436 340 462 338 510Z" fill="#2a7371"/><path d="M302 398L300 440L290 438L292 400Z" fill="#fff1ea"/><path d="M294 404C280 398 270 404 270 416C270 430 282 438 293 434Z" fill="#c1825a"/><path d="M272 412H284M271 421H284" stroke="#a96c47" stroke-width="2" stroke-linecap="round"/><g id="giftrose" transform="translate(284 312) scale(.85)"></g></g>
       <g id="gflowers"></g>
+      <!-- balao de fala -->
+      <g id="balloon"><path d="M254 6H376Q394 6 394 24V92Q394 110 376 110H298L262 142L272 110H254Q236 110 236 92V24Q236 6 254 6Z" fill="#fff" stroke="#5a1226" stroke-width="2.5" stroke-linejoin="round"/><text text-anchor="middle" fill="#5a1226" font-family="Caveat,'Segoe Print',cursive" font-weight="700"><tspan id="hello" x="315" y="37" font-size="26">Olá,</tspan><tspan id="who" x="315" y="68" font-size="32">Ana!</tspan><tspan x="315" y="97" font-size="25">Bem-vinda.</tspan></text></g>
     </svg>
     <div class="talk">
       <h2>Vésper, guardião do jardim</h2>
@@ -127,7 +131,7 @@ const MSG = {
     'As spider lilies florescem sem uma única folha. Não precisam de mais nada para brilhar. Tu também não.',
     'Esta abriu só porque passaste por aqui.',
     'Sei que o Sylus tem mais estilo. Mas eu faço-te jardins.',
-    'Se eu pudesse, punha uma destas em cada sítio por onde passas hoje.',
+    'Se eu pudesse, punha uma destas em cada sítio por onde passaste hoje.',
     'Única, bonita e impossível de ignorar. A flor também.',
     'Respira fundo. Estás a ir muito melhor do que pensas.',
     'Primeiro vem a flor, só depois as folhas. Também tu fazes as coisas à tua maneira.',
@@ -184,6 +188,8 @@ const MSG = {
     'Gosto de ti. Muito. E amanhã volto a dizer-te.'
   ]
 };
+// ---- Nome no balao de fala (o cumprimento muda com a hora) ----
+const NAME = 'Ana';
 // ---- Falas do guardiao no ecra de boas-vindas ----
 const INTRO = [
   'Chegaste. A lua já andava a perguntar por ti.',
@@ -292,6 +298,13 @@ $('reset').onclick = () => { flowers = START.map(([k,x,y]) => ({k,x,y})); draw()
 // Boas-vindas
 $('gflowers').innerHTML = [['lily',38,392,.95],['lily',362,384,.95],['camellia',74,462,.85],['rose',330,458,.9],['rose',18,478,.8],['camellia',386,474,.8]].map(([k,x,y,z]) => `<path d="M${x} ${y}V500" stroke="#5c9a55" stroke-width="4"/><g transform="translate(${x} ${y}) scale(${z})">${HEAD[k]()}</g>`).join('');
 $('giftrose').innerHTML = HEAD.rose();
+const greet = () => {
+  const h = new Date().getHours(), t = h >= 6 && h < 12 ? 'Bom dia' : h >= 12 && h < 20 ? 'Boa tarde' : 'Boa noite';
+  $('hello').textContent = t + ',';
+  $('who').textContent = NAME + '!';
+  $('guard').setAttribute('aria-label', `Vésper, o guardião do jardim, com uma lanterna na mão, diz: ${t}, ${NAME}! Bem-vinda.`);
+};
+greet();
 let step = 0, leaving;
 const garden = [svg, moon, document.querySelector('nav')];
 garden.forEach(e => e.inert = true);
@@ -311,6 +324,7 @@ $('next').onclick = () => {
 $('home').onclick = () => {
   clearTimeout(leaving);
   step = 0;
+  greet();
   $('line').textContent = INTRO[0];
   $('next').textContent = 'Continuar';
   $('welcome').classList.remove('awake', 'give');
