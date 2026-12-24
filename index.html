@@ -108,11 +108,10 @@ button:focus-visible{outline:3px solid #ffb3c0;outline-offset:2px}
       <path d="M180 426L200 414L220 426V434H180Z" fill="#e0b45c"/><rect x="183" y="434" width="34" height="46" rx="5" fill="#fff0b8"/><path class="flame" d="M200 474C188 462 198 454 200 442C204 454 212 462 200 474Z" fill="#f59a3c"/><path d="M200 434V442M183 434V480M217 434V480" stroke="#e0b45c" stroke-width="3"/><rect x="178" y="479" width="44" height="8" rx="3" fill="#e0b45c"/>
       <!-- cobra: pescoco e cabeca atras da manga, voltas por cima -->
       <g class="snake"><path d="M160 414C166 392 150 388 142 372" fill="none" stroke="#b9791b" stroke-width="18" stroke-linecap="round"/><path d="M160 414C166 392 150 388 142 372" fill="none" stroke="#ffd75e" stroke-width="14" stroke-linecap="round"/>
-        <path d="M134 374V384M134 384L130 389M134 384L138 389" fill="none" stroke="#d3254b" stroke-width="2.2" stroke-linecap="round"/>
         <path d="M134 336C152 336 160 346 159 358C158 371 147 377 134 377C121 377 110 371 109 358C108 346 116 336 134 336Z" fill="#ffd75e" stroke="#b9791b" stroke-width="2"/>
         <path d="M127 339Q134 346 141 339" fill="none" stroke="#ef8a4a" stroke-width="4" stroke-linecap="round"/>
         <circle cx="122" cy="355" r="6" fill="#2a120b"/><circle cx="146" cy="355" r="6" fill="#2a120b"/><circle cx="124" cy="352.5" r="2.2" fill="#fff"/><circle cx="148" cy="352.5" r="2.2" fill="#fff"/>
-        <ellipse cx="116" cy="365" rx="4.5" ry="3" fill="#ff9aac"/><ellipse cx="152" cy="365" rx="4.5" ry="3" fill="#ff9aac"/><path d="M128 365Q131 369 134 365Q137 369 140 365" fill="none" stroke="#7a3318" stroke-width="2" stroke-linecap="round"/></g>
+        <ellipse cx="116" cy="365" rx="4.5" ry="3" fill="#ff9aac"/><ellipse cx="152" cy="365" rx="4.5" ry="3" fill="#ff9aac"/><path d="M134 366V377L129.5 383M134 377L138.5 383" fill="none" stroke="#d3254b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 365Q131 369 134 365Q137 369 140 365" fill="none" stroke="#7a3318" stroke-width="2" stroke-linecap="round"/></g>
       <g fill="none" stroke-linecap="round"><path d="M127 440C126 476 146 486 160 470" stroke="#b9791b" stroke-width="14"/><path d="M127 440C126 476 146 486 160 470" stroke="#ffd75e" stroke-width="10"/></g>
       <path d="M84 404C92 470 140 452 190 420L178 390C146 408 122 414 112 384Z" fill="#6fd184" stroke="#35984f" stroke-width="2"/>
       <g fill="none"><path d="M121 402Q105 430 127 455M150 401Q135 424 157 443" stroke="#b9791b" stroke-width="20"/><path d="M121 401Q105 430 127 456M150 400Q135 424 157 444" stroke="#ffd75e" stroke-width="16"/>
@@ -205,6 +204,7 @@ const NAME = 'Ana';
 // ---- Falas do guardiao no ecra de boas-vindas ----
 const INTRO = [
   'Chegaste. A lua já andava a perguntar por ti.',
+  'Este no meu braço é o Samuel. É uma cobra muito meiga e também estava à tua espera.',
   'Alguém que gosta muito de ti pediu-me para abrir este jardim. Hoje, é só teu.',
   'Deixou-te um recado: «O Sylus que me desculpe, mas hoje quem te dá flores sou eu.»'
 ];
@@ -314,7 +314,7 @@ const greet = () => {
   const h = new Date().getHours(), t = h >= 6 && h < 12 ? 'Bom dia' : h >= 12 && h < 20 ? 'Boa tarde' : 'Boa noite';
   $('hello').textContent = t + ',';
   $('who').textContent = NAME + '!';
-  $('guard').setAttribute('aria-label', `Vésper, o guardião do jardim, com uma lanterna na mão e uma cobra amarela enrolada no braço, diz: ${t}, ${NAME}! Bem-vinda.`);
+  $('guard').setAttribute('aria-label', `Vésper, o guardião do jardim, com uma lanterna na mão e o Samuel, uma cobra amarela, enrolado no braço, diz: ${t}, ${NAME}! Bem-vinda.`);
 };
 greet();
 let step = 0, leaving;
